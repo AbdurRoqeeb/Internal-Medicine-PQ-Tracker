@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IM Past Essay Question Tracker — LAUTECH MB4</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:       #0c2340;
+      --blue-deep:  #1a3a6c;
+      --blue:       #1d4ed8;
+      --blue-mid:   #2563eb;
+      --blue-hover: #1e40af;
+      --blue-light: #dbeafe;
+      --blue-pale:  #eff6ff;
+      --blue-border:#bfdbfe;
+      --accent:     #3b82f6;
+      --hy-bg:      #fff7ed;
+      --hy-border:  #fed7aa;
+      --hy-text:    #c2410c;
+      --hy-light:   #ffedd5;
+      --text:       #0f172a;
+      --text-2:     #334155;
+      --muted:      #64748b;
+      --border:     #e2e8f0;
+      --surface:    #ffffff;
+      --bg:         #f0f4f9;
+      --rank-bg:    #f1f5f9;
+      --r:          8px;
+      --r-lg:       12px;
+      --shadow:     0 1px 3px rgba(15,35,64,0.10), 0 1px 2px rgba(15,35,64,0.06);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ═══ HEADER ═══════════════════════════════════════════════ */
+    .hdr {
+      background: linear-gradient(140deg, var(--navy) 0%, var(--blue-deep) 55%, #1e40af 100%);
+      padding: 22px 18px 18px;
+    }
+    .hdr-inner { max-width: 740px; margin: 0 auto; }
+    .hdr-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .hdr-emblem {
+      width: 42px; height: 42px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .hdr h1 {
+      font-size: clamp(0.98rem, 3.8vw, 1.18rem);
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.4px;
+      line-height: 1.3;
+    }
+    .hdr-sub {
+      font-size: 0.74rem;
+      color: rgba(255,255,255,0.65);
+      margin-top: 3px;
+      letter-spacing: 0.2px;
+    }
+    .hdr-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .hdr-pill {
+      background: rgba(255,255,255,0.13);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: rgba(255,255,255,0.9);
+      border-radius: 20px;
+      padding: 3px 10px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.1px;
+    }
+    .hdr-pill.hy-pill {
+      background: rgba(239,68,68,0.18);
+      border-color: rgba(239,68,68,0.35);
+      color: #fca5a5;
+    }
+
+    /* ═══ LEGEND ════════════════════════════════════════════════ */
+    .legend {
+      background: #fefce8;
+      border-bottom: 1px solid #fde68a;
+      padding: 8px 18px;
+    }
+    .legend-inner {
+      max-width: 740px;
+      margin: 0 auto;
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 0.7rem;
+      color: #713f12;
+    }
+    .legend-item { display: flex; align-items: center; gap: 5px; }
+    .l-hy {
+      background: var(--hy-bg);
+      border: 1px solid var(--hy-border);
+      color: var(--hy-text);
+      border-radius: 20px;
+      padding: 1px 7px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.2px;
+    }
+    .l-qpill {
+      background: var(--blue-light);
+      color: var(--navy);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 0.66rem;
+      font-weight: 600;
+    }
+
+    /* ═══ TOOLBAR ═══════════════════════════════════════════════ */
+    .toolbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 8px rgba(12,35,64,0.07);
+    }
+    .toolbar-inner { max-width: 740px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+    .search-wrap { position: relative; }
+    .search-wrap input {
+      width: 100%;
+      padding: 9px 12px 9px 36px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--r);
+      font-size: 0.875rem;
+      outline: none;
+      background: var(--bg);
+      color: var(--text);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .search-wrap input:focus {
+      border-color: var(--accent);
+      background: #fff;
+    }
+    .search-wrap input::placeholder { color: var(--muted); }
+    .search-icon {
+      position: absolute;
+      left: 11px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 0.85rem;
+      pointer-events: none;
+    }
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .stat-pills { display: flex; gap: 5px; flex-wrap: wrap; }
+    .s-pill {
+      background: var(--blue-pale);
+      color: var(--blue-deep);
+      border: 1px solid var(--blue-border);
+      border-radius: 20px;
+      padding: 2px 9px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.1px;
+    }
+    .s-pill.fire { background: var(--hy-light); border-color: var(--hy-border); color: var(--hy-text); }
+    .btn-expand {
+      background: var(--blue-pale);
+      border: 1.5px solid var(--blue-border);
+      color: var(--blue-mid);
+      border-radius: var(--r);
+      padding: 5px 12px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+      letter-spacing: 0.2px;
+    }
+    .btn-expand:hover { background: var(--blue-light); border-color: var(--accent); }
+    .btn-expand:active { transform: scale(0.97); }
+
+    /* ═══ ACCORDION ═════════════════════════════════════════════ */
+    .accordion {
+      max-width: 740px;
+      margin: 14px auto 30px;
+      padding: 0 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: box-shadow 0.15s;
+    }
+    .card:hover { box-shadow: 0 4px 12px rgba(12,35,64,0.1); }
+
+    .card-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 16px;
+      cursor: pointer;
+      user-select: none;
+      gap: 10px;
+      transition: background 0.15s;
+    }
+    .card-hdr:hover { background: var(--blue-pale); }
+    .card.open .card-hdr {
+      background: var(--blue-pale);
+      border-bottom: 1px solid var(--blue-border);
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--navy);
+      flex: 1;
+      min-width: 0;
+    }
+    .card-icon { font-size: 1.05rem; line-height: 1; flex-shrink: 0; }
+    .card-meta {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .c-badge {
+      font-size: 0.67rem;
+      font-weight: 700;
+      border-radius: 20px;
+      padding: 2px 8px;
+    }
+    .c-badge.q-count {
+      background: var(--blue-light);
+      color: var(--blue-deep);
+    }
+    .c-badge.t-count {
+      background: var(--rank-bg);
+      color: var(--text-2);
+      border: 1px solid var(--border);
+    }
+    .chevron {
+      color: var(--muted);
+      font-size: 0.7rem;
+      font-weight: 900;
+      transition: transform 0.22s cubic-bezier(0.4,0,0.2,1);
+      flex-shrink: 0;
+    }
+    .card.open .chevron { transform: rotate(180deg); }
+
+    .card-body { display: none; padding: 0 16px; }
+    .card.open .card-body { display: block; }
+
+    /* ═══ TOPICS ════════════════════════════════════════════════ */
+    .topic {
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .topic:last-child { border-bottom: none; }
+
+    .topic-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .t-rank {
+      font-size: 0.64rem;
+      font-weight: 800;
+      color: var(--muted);
+      background: var(--rank-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      flex-shrink: 0;
+      margin-top: 2px;
+      letter-spacing: 0.3px;
+    }
+    .t-name {
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--text);
+      flex: 1;
+      min-width: 100px;
+      line-height: 1.45;
+    }
+    .t-count {
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-weight: 600;
+      flex-shrink: 0;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+    .hy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: var(--hy-bg);
+      border: 1px solid var(--hy-border);
+      color: var(--hy-text);
+      border-radius: 20px;
+      padding: 1px 8px;
+      font-size: 0.63rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      flex-shrink: 0;
+    }
+
+    .refs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding-left: 2px;
+    }
+    .q-pill {
+      background: var(--blue-light);
+      color: var(--navy);
+      border-radius: 5px;
+      padding: 2px 8px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      white-space: nowrap;
+      letter-spacing: 0.1px;
+    }
+    .q-pill.psych {
+      background: #f0fdf4;
+      color: #14532d;
+    }
+
+    /* ═══ EMPTY / FOOTER ════════════════════════════════════════ */
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 16px;
+      font-size: 0.88rem;
+    }
+    .empty strong { display: block; font-size: 1.5rem; margin-bottom: 6px; }
+
+    .foot {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.65rem;
+      padding: 0 16px 24px;
+      max-width: 740px;
+      margin: 0 auto;
+      line-height: 1.8;
+    }
+    .foot strong { color: var(--text-2); }
+
+    @media (max-width: 480px) {
+      .hdr h1 { font-size: 0.95rem; }
+      .card-hdr { padding: 12px 13px; }
+      .accordion { padding: 0 10px; }
+      .c-badge.t-count { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-inner">
+    <div class="hdr-top">
+      <div class="hdr-emblem">📋</div>
+      <div>
+        <h1>Internal Medicine — Past Essay Question Tracker</h1>
+        <div class="hdr-sub">LAUTECH MB4 · Department of Medicine · All Exam Papers 2016–2025 · Essay Format Only</div>
+      </div>
+    </div>
+    <div class="hdr-pills" id="hdrPills"></div>
+  </div>
+</div>
+
+<!-- LEGEND -->
+<div class="legend">
+  <div class="legend-inner">
+    <div class="legend-item"><span class="l-hy">🔥 High Yield</span><span>= tested 3 or more times</span></div>
+    <div class="legend-item"><span class="l-qpill">Q2, Sep 2022</span><span>= exam ref (IM paper)</span></div>
+    <div class="legend-item" style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:4px; padding:1px 7px; font-size:0.66rem; font-weight:600; color:#14532d;">Q1, Sep 2022 (Psych)</div>
+    <div class="legend-item"><span>= psychiatry paper</span></div>
+    <div class="legend-item">~2016 = year approximate</div>
+  </div>
+</div>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <div class="toolbar-inner">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Search topics — e.g. 'heart failure', 'DKA', 'stroke', 'suicide'…" />
+    </div>
+    <div class="toolbar-row">
+      <div class="stat-pills" id="statPills"></div>
+      <button class="btn-expand" id="btnExpand">Expand All ▾</button>
+    </div>
+  </div>
+</div>
+
+<!-- ACCORDION -->
+<div class="accordion" id="accordion"></div>
+
+<!-- FOOTER -->
+<div class="foot">
+  <strong>Sources extracted from this PDF bundle:</strong><br>
+  IM Final MBBS Sep 2022 · IM Final MBBS Feb 2020 · IM Final MBBS Apr 2016 · IM Final MBBS Jan 2025<br>
+  Community Medicine 400L Sep 2022 · Psychiatry Final MBBS Feb 2020 · Sep 2022 · Jan 2025<br>
+  ENT/ORL 600L Feb 2019 excluded (not Internal Medicine). ~2016 = approximate year from annotation.<br>
+  Built for LAUTECH College of Health Sciences · MB4 Exam Revision
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════════
+// QUESTION DATA — every essay question appearance, fully annotated
+// ════════════════════════════════════════════════════════════════
+const QUESTIONS = [
+
+  // ──────────────────────────────────────────────────────────────
+  // CARDIOLOGY
+  // ──────────────────────────────────────────────────────────────
+  // Q2 Sep 2022: 62M hypertensive, nocturnal dyspnoea, productive cough,
+  //   chest pain, O2 sat 82%, BP 190/120, gallop rhythm, bilateral oedema
+  { sub:"Cardiology", icon:"🫀", topic:"Heart Failure (Hypertensive / Decompensated)", ref:"Q2, Sep 2022", psych:false },
+  // Q2 ~2016: 45F, 3 months progressive fatigue, PND, BP 112/72, cardiomegaly,
+  //   gallop sounds, hepatomegaly
+  { sub:"Cardiology", icon:"🫀", topic:"Heart Failure (Hypertensive / Decompensated)", ref:"Q2, ~2016", psych:false },
+  // Q4 Jan 2025: Same clinical scenario — 62M hypertensive >15 yrs, dyspnoea,
+  //   productive cough, chest pain, BP 190/120, gallop, bilateral pitting oedema
+  { sub:"Cardiology", icon:"🫀", topic:"Heart Failure (Hypertensive / Decompensated)", ref:"Q4, Jan 2025", psych:false },
+
+  // Q3 Sep 2022 (Community Med paper): 52F hypertensive, headaches, visual blurring,
+  //   oliguria (day-night ratio 1:1), BP 230/120, papilloedema, cotton wool spots,
+  //   flame-shaped haemorrhages, hard exudates
+  { sub:"Cardiology", icon:"🫀", topic:"Hypertensive Emergency / Target Organ Damage", ref:"Q3, Sep 2022", psych:false },
+
+  // Q2 Apr 2016: 60M known diabetic, recurrent chest pain and dyspnoea on exertion,
+  //   BP 158/78, cardiomegaly on CXR
+  { sub:"Cardiology", icon:"🫀", topic:"Ischaemic Heart Disease / Stable Angina", ref:"Q2, Apr 2016", psych:false },
+
+  // ──────────────────────────────────────────────────────────────
+  // ENDOCRINOLOGY
+  // ──────────────────────────────────────────────────────────────
+  // Q1b Sep 2022: 18F DKA — symptoms of T1DM, DKA examination features,
+  //   pathophysiology of DKA (glucose 32 mmol/L, HCO3 7, ketonuria +++)
+  { sub:"Endocrinology", icon:"🧬", topic:"Diabetic Ketoacidosis (DKA) — Pathophysiology & Management", ref:"Q1b, Sep 2022", psych:false },
+  // Q5 ~2016: 35M Nigerian, 4-wk polyuria, polydipsia, blurred vision, vomiting;
+  //   glucose 486 mg/dL, ketonuria 3+, HCO3 14, pH 7.28 — DKA / new-onset T2DM
+  { sub:"Endocrinology", icon:"🧬", topic:"Diabetic Ketoacidosis (DKA) — Pathophysiology & Management", ref:"Q5, ~2016", psych:false },
+
+  // Q1a Sep 2022: Essay — management of T2DM beyond glycaemic control (10 marks)
+  { sub:"Endocrinology", icon:"🧬", topic:"T2DM — Holistic Management Beyond Glycaemic Control", ref:"Q1a, Sep 2022", psych:false },
+
+  // Q2A Jan 2025: 42F, shiny red-brown shin lesions, granuloma on biopsy,
+  //   fasting glucose 9.2 mmol/L — Necrobiosis Lipoidica Diabeticorum
+  { sub:"Endocrinology", icon:"🧬", topic:"Cutaneous Manifestations of Diabetes (Necrobiosis Lipoidica)", ref:"Q2A, Jan 2025", psych:false },
+
+  // ──────────────────────────────────────────────────────────────
+  // NEPHROLOGY
+  // ──────────────────────────────────────────────────────────────
+  // Q1 Feb 2020: 42M, malaria self-treated with artemether/lumefantrine + NSAIDs
+  //   + herbal medicine → watery diarrhoea, reduced UO; creatinine rising to 300 µmol/L,
+  //   UO 10 mL/hr → AKI
+  { sub:"Nephrology", icon:"💧", topic:"Acute Kidney Injury (AKI) — Workup & Management", ref:"Q1, Feb 2020", psych:false },
+
+  // Q3 Apr 2016: 45M known hypertensive 15 yrs, nocturia, fatigue, nausea/vomiting,
+  //   pale, dehydrated, BP 186/124, displaced apex — CKD (hypertensive nephropathy)
+  { sub:"Nephrology", icon:"💧", topic:"Chronic Kidney Disease (CKD) / Hypertensive Nephropathy", ref:"Q3, Apr 2016", psych:false },
+
+  // Q3B Jan 2025: 28F food vendor, 5-day dysuria, frequency, urgency, suprapubic
+  //   tenderness, T 37.1°C, no loin pain — uncomplicated UTI
+  { sub:"Nephrology", icon:"💧", topic:"Urinary Tract Infection (UTI) — Diagnosis, Risks & Management", ref:"Q3B, Jan 2025", psych:false },
+
+  // ──────────────────────────────────────────────────────────────
+  // NEUROLOGY
+  // ──────────────────────────────────────────────────────────────
+  // Q3A Jan 2025: 72M, sudden-onset right-sided weakness + slurred speech 1 hr ago,
+  //   known T2DM, hypertension, smoker; right facial droop, UL power 2/5, LL 3/5,
+  //   dysarthria; BP 180/100; CT—no haemorrhage
+  { sub:"Neurology", icon:"🧠", topic:"Acute Ischaemic Stroke — Thrombolysis & Secondary Prevention", ref:"Q3A, Jan 2025", psych:false },
+
+  // Q1 Apr 2016: 65M farmer, bilateral rest tremor (R>L), hypokinesia, hypophonia,
+  //   reduced arm swing, shoulder pain, sialorrhoea
+  { sub:"Neurology", icon:"🧠", topic:"Parkinson's Disease — Diagnosis, Risk Factors & Treatment", ref:"Q1, Apr 2016", psych:false },
+
+  // ──────────────────────────────────────────────────────────────
+  // GASTROENTEROLOGY
+  // ──────────────────────────────────────────────────────────────
+  // Q1 Jan 2025: 50M alcoholic 25 yrs, acute dyspnoea 6 hrs, bilateral pitting oedema
+  //   to mid-leg, asterixis, distended abdomen, visible abdominal veins, splenomegaly,
+  //   ascites (fluid thrill); LFT + ascitic fluid analysis provided — SAAG, diagnosis
+  { sub:"Gastroenterology", icon:"🩺", topic:"Liver Cirrhosis / Portal Hypertension / Hepatic Encephalopathy", ref:"Q1, Jan 2025", psych:false },
+
+  // Q6 Sep 2022 (Community Med): 17F, paracetamol OD (20 tabs), ALOC, jaundice,
+  //   asterixis, drowsy — Acute Liver Failure / paracetamol toxicity
+  { sub:"Gastroenterology", icon:"🩺", topic:"Acute Liver Failure / Paracetamol Toxicity", ref:"Q6, Sep 2022", psych:false },
+
+  // Q4 Apr 2016: 45M heavy smoker, carpenter; upper abdo pain 1 wk, melaena 2 days,
+  //   haematemesis x3; on cocktail of analgesics; drowsy, pale, sweaty; pulse 125,
+  //   BP 90/52, SpO2 86% — Upper GI Bleed / PUD
+  { sub:"Gastroenterology", icon:"🩺", topic:"Upper GI Bleed / Peptic Ulcer Disease", ref:"Q4, Apr 2016", psych:false },
+
+  // ──────────────────────────────────────────────────────────────
+  // PULMONOLOGY
+  // ──────────────────────────────────────────────────────────────
+  // Q4 ~2016: 75M, 30 yrs stone-cutting (Northern Nigeria), retired 15 yrs ago;
+  //   night fever, weight loss, progressive dyspnoea, haemoptysis, grade 3 clubbing
+  { sub:"Pulmonology", icon:"🫁", topic:"Occupational Lung Disease (Silicosis / Asbestosis) — Spirometry & CXR", ref:"Q4, ~2016", psych:false },
+  // Q5 Apr 2016: 60M retired civil servant, breathlessness, scanty whitish sputum,
+  //   failed anti-TB x2, never smoked; asbestos exposure 6 months 35 yrs ago
+  { sub:"Pulmonology", icon:"🫁", topic:"Occupational Lung Disease (Silicosis / Asbestosis) — Spirometry & CXR", ref:"Q5, Apr 2016", psych:false },
+
+  // Q5 Sep 2022 (Community Med): 82M, weight loss 9.5 kg over 3–4 mths, high-grade fever
+  //   1 mth, hepatosplenomegaly, clubbing, bibasal crepitus; WBC 12,300 (N52%, L39%),
+  //   Hb 9.1; CXR — 1–2 cm diameter shadows all lung fields; Mantoux –ve; sputum –ve
+  { sub:"Pulmonology", icon:"🫁", topic:"Miliary / Diffuse Pulmonary Infiltrates (TB vs Lymphoma vs Metastases)", ref:"Q5, Sep 2022", psych:false },
+
+  // ──────────────────────────────────────────────────────────────
+  // DERMATOLOGY
+  // ──────────────────────────────────────────────────────────────
+  // Q2B Jan 2025: 42M polygamist, HIV+, diffuse itchy papular eruption post-febrile
+  //   illness, whitish tongue lesion bleeding on scraping; VL 1200 copies/mL;
+  //   anaemia, lymphocytosis, elevated CRP/ESR — HIV-related dermatology + hairy leukoplakia
+  { sub:"Dermatology", icon:"🩹", topic:"HIV-related Dermatology & Oral Manifestations (Hairy Leukoplakia)", ref:"Q2B, Jan 2025", psych:false },
+
+  // Q4 Sep 2022 (Community Med): 34F, 24 wks pregnant, HIV on Combivir + Nevirapine;
+  //   sore eyes, mouth, genitalia; extensive skin blistering trunk + limbs;
+  //   T 38.2°C; CD4 229; VL 74,200 — SJS / drug hypersensitivity (ARV-related)
+  { sub:"Dermatology", icon:"🩹", topic:"Stevens-Johnson Syndrome / Severe Cutaneous Drug Reactions", ref:"Q4, Sep 2022", psych:false },
+
+  // Q3 ~2016: 48F hypertensive on Yoruba diet, 1-yr recurrent itchy rash trunk/limbs,
+  //   burning oral cavity; symmetrical hyperpigmented papules + plaques, volar wrists,
+  //   greyish intraoral patch with white striae — Lichen Planus (oral + cutaneous)
+  { sub:"Dermatology", icon:"🩹", topic:"Lichen Planus (Oral + Cutaneous) — Variants & Management", ref:"Q3, ~2016", psych:false },
+
+  // Q2A Jan 2025: (see Endocrinology) — also classifiable under dermatology
+  { sub:"Dermatology", icon:"🩹", topic:"Cutaneous Manifestations of Diabetes & Steroid-Induced Complications", ref:"Q2A, Jan 2025", psych:false },
+
+  // ──────────────────────────────────────────────────────────────
+  // PSYCHIATRY
+  // ──────────────────────────────────────────────────────────────
+  // Risk factors, sociological types, CSF findings
+  { sub:"Psychiatry", icon:"💭", topic:"Suicide & Suicidology — Risk Factors, Types, Suicidal Intent", ref:"Q3, Feb 2020 (Psych)", psych:true },
+  { sub:"Psychiatry", icon:"💭", topic:"Suicide & Suicidology — Risk Factors, Types, Suicidal Intent", ref:"Q1, Sep 2022 (Psych)", psych:true },
+  { sub:"Psychiatry", icon:"💭", topic:"Suicide & Suicidology — Risk Factors, Types, Suicidal Intent", ref:"Q3b, Jan 2025 (Psych)", psych:true },
+
+  // EPS (acute dystonic reaction, akathisia), NMS (haloperidol, fever, rigidity,
+  //   altered MS, tachycardia, BP lability); drug class responsible; management
+  { sub:"Psychiatry", icon:"💭", topic:"Antipsychotic Adverse Effects — EPS, NMS & Acute Dystonic Reaction", ref:"Q2, Sep 2022 (Psych)", psych:true },
+  { sub:"Psychiatry", icon:"💭", topic:"Antipsychotic Adverse Effects — EPS, NMS & Acute Dystonic Reaction", ref:"Q1, Jan 2025 (Psych)", psych:true },
+  { sub:"Psychiatry", icon:"💭", topic:"Antipsychotic Adverse Effects — EPS, NMS & Acute Dystonic Reaction", ref:"Q3e, Jan 2025 (Psych)", psych:true },
+
+  // Diminished responsibility, actus reus, testamentary capacity, fitness to plead,
+  //   Mr. Festus scenario (Tarasoff-type duty to warn), competency assessment
+  { sub:"Psychiatry", icon:"💭", topic:"Forensic Psychiatry — Competency, Fitness to Plead & Duty to Warn", ref:"Q5, Feb 2020 (Psych)", psych:true },
+  { sub:"Psychiatry", icon:"💭", topic:"Forensic Psychiatry — Competency, Fitness to Plead & Duty to Warn", ref:"Q2, Jan 2025 (Psych)", psych:true },
+
+  // Rapid cycling, bipolar disorder spectrum, 48-yr farmer with alternating
+  //   manic + depressive episodes; mood stabilisers
+  { sub:"Psychiatry", icon:"💭", topic:"Bipolar Disorder / Rapid Cycling — Features & Mood Stabilisers", ref:"Q1b, Feb 2020 (Psych)", psych:true },
+  { sub:"Psychiatry", icon:"💭", topic:"Bipolar Disorder / Rapid Cycling — Features & Mood Stabilisers", ref:"Q5, Jan 2025 (Psych)", psych:true },
+
+  // Classification, mechanisms, serotonin syndrome differentials; Lithium short note
+  { sub:"Psychiatry", icon:"💭", topic:"Antidepressants — Classification, MOA & Serotonin Syndrome", ref:"Q5b, Sep 2022 (Psych)", psych:true },
+  { sub:"Psychiatry", icon:"💭", topic:"Antidepressants — Classification, MOA & Serotonin Syndrome", ref:"Q3d, Jan 2025 (Psych)", psych:true },
+
+  // Short notes: atypical depression, seasonal affective disorder, core symptoms
+  { sub:"Psychiatry", icon:"💭", topic:"Depressive Disorders — Atypical, Seasonal & Core DSM Features", ref:"Q1a/c/e, Feb 2020 (Psych)", psych:true },
+
+  // Short notes: PTSD, coping strategies, GAD, panic disorder, grief reaction
+  { sub:"Psychiatry", icon:"💭", topic:"Anxiety Spectrum — GAD, Panic Disorder, PTSD & Grief Reaction", ref:"Q2, Feb 2020 (Psych)", psych:true },
+
+  // Type 1 vs Type 2 schizophrenia (short note)
+  { sub:"Psychiatry", icon:"💭", topic:"Schizophrenia — Type 1 vs Type 2 Classification", ref:"Q1d, Feb 2020 (Psych)", psych:true },
+
+  // Stages of change (Prochaska & DiClemente) + 5 neurological complications
+  { sub:"Psychiatry", icon:"💭", topic:"Substance Use / Alcohol Dependence — Stages of Change & Neuro Complications", ref:"Q3, Sep 2022 (Psych)", psych:true },
+
+  // De-escalation, verbal judo, strait jackets, hog-ties, physical treatment
+  { sub:"Psychiatry", icon:"💭", topic:"Behavioural & Physical Management Techniques in Psychiatry", ref:"Q4, Feb 2020 (Psych)", psych:true },
+
+  // DSM clusters (A, B, C) + hallmark features + 2 examples each
+  { sub:"Psychiatry", icon:"💭", topic:"Personality Disorders — DSM Clusters & Hallmark Features", ref:"Q4, Sep 2022 (Psych)", psych:true },
+
+  // Operant conditioning, CBT definition, other psychological therapies
+  { sub:"Psychiatry", icon:"💭", topic:"Psychotherapy — CBT, Operant Conditioning & Psychological Interventions", ref:"Q4, Jan 2025 (Psych)", psych:true },
+
+  // ──────────────────────────────────────────────────────────────
+  // MEDICAL ETHICS
+  // ──────────────────────────────────────────────────────────────
+  // Q7a Sep 2022: Essay on informed consent (not more than 1½ pages, 6 marks)
+  { sub:"Medical Ethics", icon:"⚖️", topic:"Informed Consent — Principles, Elements & Legal Basis", ref:"Q7a, Sep 2022", psych:false },
+
+  // Q7b-c Sep 2022: Definition of medical malpractice (2 marks) +
+  //   4 elements to prove negligence in court (2 marks)
+  { sub:"Medical Ethics", icon:"⚖️", topic:"Medical Negligence & Malpractice — 4 Elements of Proof", ref:"Q7b-c, Sep 2022", psych:false },
+];
+
+// ════════════════════════════════════════════════════════════════
+// DATA PROCESSING — group → sort
+// ════════════════════════════════════════════════════════════════
+function buildStructured(qs) {
+  const subMap = {};
+  qs.forEach(q => {
+    if (!subMap[q.sub]) subMap[q.sub] = { name: q.sub, icon: q.icon, topicMap: {} };
+    const tm = subMap[q.sub].topicMap;
+    if (!tm[q.topic]) tm[q.topic] = { name: q.topic, refs: [], anyPsych: false };
+    tm[q.topic].refs.push({ ref: q.ref, psych: q.psych });
+    if (q.psych) tm[q.topic].anyPsych = true;
+  });
+
+  return Object.values(subMap).map(sub => ({
+    name: sub.name,
+    icon: sub.icon,
+    topics: Object.values(sub.topicMap)
+      .sort((a, b) => b.refs.length - a.refs.length)
+  })).sort((a, b) => {
+    const ta = a.topics.reduce((s,t) => s + t.refs.length, 0);
+    const tb = b.topics.reduce((s,t) => s + t.refs.length, 0);
+    return tb - ta;
+  });
+}
+
+const BASE = buildStructured(QUESTIONS);
+
+// ════════════════════════════════════════════════════════════════
+// RENDER FUNCTIONS
+// ════════════════════════════════════════════════════════════════
+function totalRefs(data) {
+  return data.reduce((s, sub) => s + sub.topics.reduce((t, tp) => t + tp.refs.length, 0), 0);
+}
+function totalTopics(data) {
+  return data.reduce((s, sub) => s + sub.topics.length, 0);
+}
+function hyCount(data) {
+  return data.reduce((s, sub) => s + sub.topics.filter(t => t.refs.length >= 3).length, 0);
+}
+
+function renderStats(data) {
+  // Header pills
+  const hdrPills = document.getElementById('hdrPills');
+  const hy = hyCount(data);
+  const q = totalRefs(data);
+  const t = totalTopics(data);
+  hdrPills.innerHTML = [
+    `📊 ${q} total essay appearances`,
+    `🗂 ${data.length} subspecialties`,
+    `📑 ${t} unique topics`,
+    `🔥 ${hy} high-yield topics`
+  ].map((txt, i) => `<span class="hdr-pill${i===3?' hy-pill':''}">${txt}</span>`).join('');
+
+  // Toolbar pills
+  const sp = document.getElementById('statPills');
+  sp.innerHTML = [
+    { txt: `${q} Q`, fire: false },
+    { txt: `${data.length} specialties`, fire: false },
+    { txt: `🔥 ${hy} HY`, fire: true }
+  ].map(p => `<span class="s-pill${p.fire?' fire':''}">${p.txt}</span>`).join('');
+}
+
+function renderAccordion(data) {
+  const acc = document.getElementById('accordion');
+
+  const filtered = data.filter(sub => sub.topics.length > 0);
+  if (filtered.length === 0) {
+    acc.innerHTML = '<div class="empty"><strong>🔍</strong>No topics match your search.<br>Try a different keyword or clear the search bar.</div>';
+    return;
+  }
+
+  acc.innerHTML = filtered.map((sub, si) => {
+    const qCount = sub.topics.reduce((s, t) => s + t.refs.length, 0);
+    const topicsHtml = sub.topics.map((tp, ti) => {
+      const count = tp.refs.length;
+      const isHY = count >= 3;
+      const refPills = tp.refs.map(r =>
+        `<span class="q-pill${r.psych?' psych':''}">${r.ref}</span>`
+      ).join('');
+
+      return `<div class="topic">
+        <div class="topic-row">
+          <span class="t-rank">#${ti+1}</span>
+          <span class="t-name">${tp.name}</span>
+          <span class="t-count">${count}×</span>
+          ${isHY ? '<span class="hy-badge">🔥 High Yield</span>' : ''}
+        </div>
+        <div class="refs">${refPills}</div>
+      </div>`;
+    }).join('');
+
+    return `<div class="card" id="card-${si}">
+      <div class="card-hdr" onclick="toggleCard(${si})">
+        <div class="card-title">
+          <span class="card-icon">${sub.icon}</span>
+          <span>${sub.name}</span>
+        </div>
+        <div class="card-meta">
+          <span class="c-badge q-count">${qCount} Q</span>
+          <span class="c-badge t-count">${sub.topics.length} topics</span>
+        </div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">${topicsHtml}</div>
+    </div>`;
+  }).join('');
+}
+
+function toggleCard(i) {
+  const c = document.getElementById(`card-${i}`);
+  if (c) c.classList.toggle('open');
+}
+
+// ════════════════════════════════════════════════════════════════
+// SEARCH
+// ════════════════════════════════════════════════════════════════
+let searchTimeout = null;
+document.getElementById('searchInput').addEventListener('input', function () {
+  clearTimeout(searchTimeout);
+  searchTimeout = setTimeout(() => {
+    const q = this.value.toLowerCase().trim();
+    if (!q) {
+      renderStats(BASE);
+      renderAccordion(BASE);
+      return;
+    }
+    const filtered = BASE.map(sub => ({
+      ...sub,
+      topics: sub.topics.filter(t =>
+        t.name.toLowerCase().includes(q) ||
+        sub.name.toLowerCase().includes(q) ||
+        t.refs.some(r => r.ref.toLowerCase().includes(q))
+      )
+    })).filter(sub => sub.topics.length > 0);
+
+    renderStats(filtered);
+    renderAccordion(filtered);
+    document.querySelectorAll('.card').forEach(c => c.classList.add('open'));
+  }, 180);
+});
+
+// ════════════════════════════════════════════════════════════════
+// EXPAND / COLLAPSE ALL
+// ════════════════════════════════════════════════════════════════
+let expanded = false;
+document.getElementById('btnExpand').addEventListener('click', function () {
+  expanded = !expanded;
+  document.querySelectorAll('.card').forEach(c => c.classList.toggle('open', expanded));
+  this.textContent = expanded ? 'Collapse All ▴' : 'Expand All ▾';
+});
+
+// ════════════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════════════
+renderStats(BASE);
+renderAccordion(BASE);
+</script>
+</body>
+</html>
